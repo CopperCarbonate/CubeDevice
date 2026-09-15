@@ -1,0 +1,1 @@
+https://docs.waveshare.net/ESP32-S3-DEV-KIT-N8R8/

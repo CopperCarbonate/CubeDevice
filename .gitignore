@@ -1,0 +1,23 @@
+# Local credentials
+CubeDevice/Secrets.h
+
+# Arduino and project build outputs
+.build/
+build/
+*.bin
+*.elf
+*.map
+
+# Temporary files and generated previews
+tmp/
+*.tmp
+*.log
+
+# IDE and operating-system metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Redundant downloaded source archive
+CubeDevice.zip
