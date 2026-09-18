@@ -15,8 +15,8 @@ constexpr int LED_PIN = 4, BUZZER_PIN = 5;
 constexpr int POWER_PIN = -1, WIFI_PIN = -1, BUTTON_A_PIN = -1, BUTTON_B_PIN = -1;
 constexpr int ENCODER_A_PIN = -1, ENCODER_B_PIN = -1; // Abstract adapter only in v1.
 constexpr int IMU_INT_PIN = -1; // Future motion-interrupt wake hook; unused in v1.
-// TODO: Assign NON-CONFLICTING pins after checking wiring. Do not reuse 4/5!
-constexpr int MIC_SCK = -1, MIC_WS = -1, MIC_SD = -1;
+// INMP441 I2S microphone: L/R is tied to GND for the left channel.
+constexpr int MIC_SCK = 12, MIC_WS = 13, MIC_SD = 14;
 constexpr bool AUDIO_ENABLED = MIC_SCK >= 0 && MIC_WS >= 0 && MIC_SD >= 0;
 constexpr int BUTTON_PINS[] = {POWER_PIN, WIFI_PIN, BUTTON_A_PIN, BUTTON_B_PIN};
 constexpr int USED_PINS[] = {IMU_SDA, IMU_SCL, LED_PIN, BUZZER_PIN,
@@ -44,13 +44,16 @@ constexpr uint8_t IMU_ADDRESS = 0x68, IMU_EXPECTED_ID = 0x70;
 constexpr uint32_t I2C_HZ = 400000, I2C_TIMEOUT_MS = 5;
 constexpr uint32_t IMU_SAMPLE_MS = 10, IMU_STALE_MS = 100, IMU_RETRY_MS = 2000;
 constexpr uint32_t IMU_RESET_MS = 100, IMU_WAKE_MS = 100;
-// TODO: Tune thresholds and biases on the assembled cube (g, deg/s).
+// Prototype face-detection tuning (g, deg/s). The accelerometer is lightly
+// filtered before selecting the gravity-dominant axis.
 constexpr float ACCEL_BIAS[] = {0, 0, 0}, GYRO_BIAS[] = {0, 0, 0};
 constexpr float GRAVITY_MIN_G = 0.80f, GRAVITY_MAX_G = 1.20f;
-constexpr float FACE_ENTER_G = 0.78f, FACE_HOLD_G = 0.65f;
-constexpr float AXIS_ENTER_MARGIN_G = 0.20f, AXIS_HOLD_MARGIN_G = 0.10f;
+constexpr float ACCEL_FILTER_ALPHA = 0.25f; // New-sample weight at 100 Hz.
+constexpr float FACE_ENTER_G = 0.70f, FACE_HOLD_G = 0.60f;
+constexpr float AXIS_ENTER_MARGIN_G = 0.10f, AXIS_HOLD_MARGIN_G = 0.06f;
 constexpr float MOTION_ENTER_DPS = 35.0f, MOTION_EXIT_DPS = 15.0f;
 constexpr uint32_t ORIENTATION_STABLE_MS = 300;
+static_assert(ACCEL_FILTER_ALPHA > 0 && ACCEL_FILTER_ALPHA <= 1, "Invalid accelerometer filter");
 // TODO: PROVISIONAL mapping only. Change this table, never OrientationManager.
 constexpr AppMode FACE_MODES[] = {AppMode::AUDIO_VISUALIZER, AppMode::CLOCK,
   AppMode::IDLE_A, AppMode::IDLE_B, AppMode::TIMER, AppMode::SLEEP};
@@ -97,7 +100,8 @@ constexpr int64_t VALID_TIME_EPOCH = 1704067200; // 2024-01-01: reject unset epo
 constexpr uint32_t WEATHER_REFRESH_MS = 15 * 60 * 1000, WEATHER_MOCK_LATENCY_MS = 80;
 constexpr uint32_t WEATHER_HTTP_TIMEOUT_MS = 1500; // Future bounded async provider.
 constexpr float WEATHER_MOCK_TEMP_C = 24.0f; // Clearly labelled synthetic data.
-constexpr uint32_t DISPLAY_REFRESH_MS = 30000, SLEEP_DISPLAY_REFRESH_MS = 5000; // Cyanine: change this to temporarily inhibit [LCD MOCK] logs
+constexpr bool DISPLAY_MOCK_LOG_ENABLED = false;
+constexpr uint32_t DISPLAY_REFRESH_MS = 500, SLEEP_DISPLAY_REFRESH_MS = 5000;
 constexpr uint32_t DEBUG_STREAM_MS = 250, DEBUG_LED_DURATION_MS = 5000;
 constexpr uint16_t LOG_CAPACITY = 4096, LOG_LINE_SIZE = 384, LOG_WRITE_BUDGET = 64;
 constexpr uint16_t COMMAND_SIZE = 96, COMMAND_READ_BUDGET = 32;

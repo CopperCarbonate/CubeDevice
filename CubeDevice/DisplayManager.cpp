@@ -7,6 +7,7 @@ void DisplayManager::setBacklight(bool enabled) {
   backlight_ = enabled; dirty_ = true; Log::info("[DISPLAY] mock backlight=%s", enabled ? "ON" : "OFF");
 }
 void DisplayManager::update(uint32_t now, const DisplayModel& m) {
+  if (!Config::DISPLAY_MOCK_LOG_ENABLED) return;
   uint32_t interval = m.mode == AppMode::SLEEP ? Config::SLEEP_DISPLAY_REFRESH_MS : Config::DISPLAY_REFRESH_MS;
   if (!dirty_ && uint32_t(now - renderedAt_) < interval) return;
   renderedAt_ = now; dirty_ = false; render(m);

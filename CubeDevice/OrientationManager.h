@@ -10,5 +10,6 @@ class OrientationManager {
   CubeFace face_ = CubeFace::UNKNOWN, candidate_ = CubeFace::UNKNOWN;
   bool moving_ = true;
   uint32_t candidateAt_ = 0, lastFreshAt_ = 0;
-  bool seenSample_ = false;
+  bool seenSample_ = false, filterReady_ = false;
+  float filteredAccel_[3] = {};
 };
